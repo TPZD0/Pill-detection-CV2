@@ -1,128 +1,137 @@
-# Score-Prediction-Linear-Regression
+# Pill-detection-CV2
 
-A simple Python machine learning project that predicts student math scores using linear regression.
+A simple OpenCV-based pill detection and counting project built in Python.
 
-This project reads training and test data from Excel files, trains a custom linear regression model from scratch using the normal equation, predicts final scores for the test set, prints the learned coefficients, calculates the training `R^2` score, and visualizes the two most influential features.
+This project uses basic computer vision steps such as grayscale conversion, thresholding, morphology, contour detection, and edge detection to identify pills in an image and count them. The current implementation is written as a Jupyter notebook and was originally made in Google Colab.
 
 ## What this project does
 
-- Loads training data from `TrainMath.xlsx`
-- Loads test data from `TestMath.xlsx`
-- Uses `final` as the prediction target
-- Trains a custom linear regression model without scikit-learn
-- Predicts final scores for the test dataset
-- Prints model coefficients
-- Computes the training `R^2` score
-- Ranks the strongest input features by coefficient magnitude
-- Plots the top two features against the final score
+- Loads a pill image
+- Resizes the image to a fixed size
+- Converts the image to grayscale
+- Applies binary thresholding
+- Cleans the mask using morphological opening and closing
+- Runs Canny edge detection for visualization
+- Finds external contours from the processed mask
+- Filters contours by minimum area
+- Draws the detected pill contours
+- Displays a 2x2 visualization of each processing stage
+- Prints the final pill count
 
 ## Tech stack
 
 - Python
-- NumPy
-- pandas
+- OpenCV (`cv2`)
 - matplotlib
-- Excel datasets (`.xlsx`)
+- Jupyter Notebook
 
 ## Project structure
 
 ```text
-Score-Prediction-Linear-Regression/
-|-- main.py
-|-- ScorePredict.py
-|-- TrainMath.xlsx
-`-- TestMath.xlsx
+Pill-detection-CV2/
+`-- pill_detection.ipynb
 ```
-
-## Files overview
-
-- `main.py`: Runs the full workflow
-- `ScorePredict.py`: Contains the dataset loader and custom `LinearRegression` class
-- `TrainMath.xlsx`: Training dataset
-- `TestMath.xlsx`: Test dataset
 
 ## How it works
 
-1. The `data()` function loads both Excel files with pandas.
-2. The target column `final` is separated from the input features.
-3. The model adds a bias column of ones to the feature matrix.
-4. The coefficients are calculated using the normal equation:
+1. The notebook loads an image from a file path.
+2. The image is resized to `600 x 600`.
+3. The image is converted to grayscale.
+4. A binary threshold is applied using a fixed threshold value.
+5. Morphological opening removes small noise.
+6. Morphological closing fills small gaps in pill regions.
+7. Canny edge detection is generated for inspection.
+8. Contours are found from the cleaned binary mask.
+9. Small contours are removed using a minimum area filter.
+10. The remaining contours are treated as pills and counted.
 
-```text
-(X^T X)^-1 X^T y
-```
+## Current parameters
 
-5. The trained model predicts final scores for the test data.
-6. The code calculates `R^2` using the training set.
-7. The two strongest features are selected using the absolute coefficient values.
-8. A matplotlib plot is shown for those top two features.
+- `threshold_value = 200`
+- `min_area = 500`
+- `canny_low = 50`
+- `canny_high = 150`
+
+These values can be adjusted depending on the image background, lighting, and pill size.
 
 ## Requirements
 
 - Python 3.9 or newer
+- Jupyter Notebook or Google Colab
 - Required libraries:
-  - `numpy`
-  - `pandas`
+  - `opencv-python`
   - `matplotlib`
-  - `openpyxl`
 
 ## Installation
 
-Install the dependencies with:
+Install the required packages with:
 
 ```bash
-pip install numpy pandas matplotlib openpyxl
+pip install opencv-python matplotlib notebook
 ```
 
-## How to run
+## How to use
 
-From the project folder, run:
+1. Open `pill_detection.ipynb` in Jupyter Notebook or Google Colab.
+2. Update the image path in the notebook.
+3. Run all cells.
+4. Review the 2x2 output:
+   - grayscale image
+   - cleaned mask
+   - Canny edges
+   - final result with detected contours
+5. Read the printed pill count at the end.
 
-```bash
-python main.py
+## Input image path
+
+The notebook currently uses:
+
+```python
+url = "/content/20.png"
 ```
 
-## Example output
+If you run the notebook locally, replace that with the correct path to your image file.
 
-The script prints:
+## Output
 
-- predicted final scores for the test set
-- the regression coefficients
-- the training `R^2` score
+The notebook displays four views:
 
-It also opens a graph showing the top two most important features compared with the final score.
+- Grayscale
+- Cleaned Mask
+- Canny
+- Final contour result with total pill count
 
-## Model details
+It also prints:
 
-- The model is implemented manually in `ScorePredict.py`
-- It does not use `scikit-learn`
-- A bias term is added as the last coefficient
-- Feature importance is based on the absolute value of each feature weight
+```text
+Final Pill count = <number>
+```
 
 ## Notes
 
-- The target column is currently hardcoded as `final`
-- The code expects both Excel files to include the same feature columns
-- The plotting function only visualizes the top two ranked features
-- `R^2` is currently calculated on the training data, not the test data
+- This is a rule-based computer vision approach, not a deep learning model.
+- Detection depends heavily on image contrast and threshold quality.
+- Contours are detected from the binary mask, not from the Canny image.
+- The Canny result is mainly used for visualization.
 
 ## Limitations
 
-- The code assumes `X^T X` is invertible
-- There is no feature scaling or normalization
-- There is no train/test split logic inside the code because the datasets are already separated
-- There is no error handling for missing files, missing columns, or invalid Excel content
-- The model is limited to linear relationships
+- The method works best when pills are clearly separated from the background.
+- Overlapping pills may be counted incorrectly.
+- Fixed thresholding may fail under uneven lighting.
+- The notebook currently processes one image at a time.
+- The image path is hardcoded for Colab-style usage.
 
 ## Future improvements
 
-- Add error handling for invalid input files
-- Evaluate the model on the test set with extra metrics such as MAE or RMSE
-- Save predictions to a new Excel or CSV file
-- Support custom target column selection
-- Add feature scaling
-- Compare the custom model with `scikit-learn`
+- Add support for multiple input images
+- Replace fixed thresholding with adaptive thresholding
+- Add automatic parameter tuning
+- Save output images automatically
+- Export pill counts to CSV or JSON
+- Build a standalone Python script version
+- Add object classification for different pill types
 
 ## Author
 
-Built as a linear regression project for predicting student scores from Excel-based datasets.
+Built as a basic OpenCV pill detection and counting project using image processing techniques.
